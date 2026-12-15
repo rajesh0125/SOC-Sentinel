@@ -40,7 +40,7 @@ SOC Sentinel is a Python-based Mini SIEM tool that collects, analyzes, and detec
 **1. Clone the repository**
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/rajesh0125/SOC-Sentinel
 cd SOC-Sentinel
 ```
 
