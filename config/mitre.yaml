@@ -1,0 +1,79 @@
+# Rule metadata: MITRE ATT&CK mapping and "what to investigate next".
+brute_force:
+  title: Brute force pattern
+  technique: T1110
+  name: Brute Force
+  tactic: Credential Access
+  steps:
+    - Check whether the targeted account is real and whether the attempts came from an expected location.
+    - Look up the source IP (reputation, ownership, other activity in your logs).
+    - Confirm account lockout and MFA are enabled for the target account.
+password_spraying:
+  title: Password spraying
+  technique: T1110.003
+  name: Password Spraying
+  tactic: Credential Access
+  steps:
+    - List every account the source IP tried and check each for later successful logins.
+    - Block the source IP at the firewall or WAF.
+    - Review password policy and enforce MFA on exposed services.
+success_after_failures:
+  title: Successful login after repeated failures
+  technique: T1078
+  name: Valid Accounts
+  tactic: Initial Access
+  steps:
+    - Ask the account owner whether they recognise the successful login.
+    - Review everything the account did after authentication (commands, new files, outbound connections).
+    - Reset the credentials and revoke active sessions if the login is not recognised.
+unusual_login_time:
+  title: Login outside normal hours
+  technique: T1078
+  name: Valid Accounts
+  tactic: Initial Access
+  steps:
+    - Verify with the user or manager whether out-of-hours work was expected.
+    - Compare the source IP and device with the user's usual ones.
+privileged_session:
+  title: Privileged session at unusual time
+  technique: T1548
+  name: Abuse Elevation Control Mechanism
+  tactic: Privilege Escalation
+  steps:
+    - Review the commands run with elevated privileges.
+    - Check whether a change ticket or maintenance window covers this activity.
+new_user_created:
+  title: New user account created
+  technique: T1136
+  name: Create Account
+  tactic: Persistence
+  steps:
+    - Verify the new account against change records; disable it if it is not authorised.
+    - Check which groups and privileges the new account has.
+    - Search logs for any logins by the new account.
+log_cleared:
+  title: Audit log cleared
+  technique: T1070
+  name: Indicator Removal
+  tactic: Defense Evasion
+  steps:
+    - Treat as a strong tampering indicator and escalate to L2 immediately.
+    - Preserve forensic copies and any centrally forwarded log copies before they rotate.
+    - Identify who cleared the log and from which session.
+port_scan:
+  title: Port scan detected
+  technique: T1046
+  name: Network Service Discovery
+  tactic: Discovery
+  steps:
+    - Block or rate-limit the scanning IP.
+    - Check which ports answered and whether any of them should not be exposed.
+    - Watch for follow-up login attempts from the same IP.
+web_probing:
+  title: Web path probing
+  technique: T1595
+  name: Active Scanning
+  tactic: Reconnaissance
+  steps:
+    - Confirm none of the probed paths (admin panels, .env, backups) are publicly reachable.
+    - Consider rate limiting or blocking the source IP in the WAF.

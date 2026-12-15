@@ -1,0 +1,73 @@
+# SOC Sentinel configuration. Every threshold and weight lives here, so
+# tuning false positives never needs a code change.
+general:
+  working_hours: {start: 9, end: 19}          # local hours considered normal
+  privileged_users: [admin, root, administrator]
+  trusted_networks: [10.0.0.0/8, 192.168.0.0/16, 172.16.0.0/12]
+  allowed_new_users: []                        # accounts that may be created without alerting
+  correlation_gap_minutes: 15                  # max gap between alerts of one incident
+
+rules:
+  brute_force:
+    enabled: true
+    severity: High
+    threshold: 5            # failed logins ...
+    window_minutes: 5       # ... per (source IP, user, host) inside this window
+  password_spraying:
+    enabled: true
+    severity: High
+    min_users: 8            # distinct usernames tried by one IP ...
+    window_minutes: 10      # ... inside this window
+  success_after_failures:
+    enabled: true
+    severity: Critical
+    min_failures: 5
+    window_minutes: 5
+  unusual_login_time:
+    enabled: true
+    severity: Medium
+    z_threshold: 3.0        # used once a user has enough history
+    min_baseline_samples: 10
+  privileged_session:
+    enabled: true
+    severity: High          # privilege assignment outside working hours
+  new_user_created:
+    enabled: true
+    severity: High
+  log_cleared:
+    enabled: true
+    severity: Critical
+  port_scan:
+    enabled: true
+    severity: High
+    min_ports: 50           # distinct destination ports from one IP ...
+    window_seconds: 60      # ... inside this window
+  web_probing:
+    enabled: true
+    severity: Medium
+    min_hits: 10            # failed requests to sensitive paths per IP ...
+    window_minutes: 5
+    sensitive_paths: [/admin, /.env, /wp-login, /phpmyadmin, /config, /.git, /backup, /server-status]
+
+# Project-defined weights (NOT an industry standard). Each rule type counts
+# once per incident; modifiers add context.
+scoring:
+  alert_weights:
+    brute_force: 25
+    password_spraying: 50
+    success_after_failures: 30
+    unusual_login_time: 10
+    privileged_session: 15
+    new_user_created: 25
+    log_cleared: 30
+    port_scan: 55
+    web_probing: 30
+  modifiers:
+    privileged_account: 20          # admin/root/administrator involved
+    external_ip: 15                 # source IP outside trusted networks
+    trusted_context_discount: -30   # trusted IP, normal hours, no post-compromise activity
+  bands: {medium: 40, high: 60, critical: 80}   # below medium = Low
+
+threat_intel:
+  # Offline demo list. A real deployment would query AbuseIPDB / VirusTotal / MaxMind.
+  known_bad_ips: [203.0.113.200, 203.0.113.45]
